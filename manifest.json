@@ -1,7 +1,7 @@
 {
   "name": "Tower Control",
   "short_name": "TowerControl",
-  "description": "Gestion de missions et tâches avec priorités",
+  "description": "Gestion de missions et taches avec priorites",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f8f9fa",
@@ -10,12 +10,18 @@
     {
       "src": "icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }
