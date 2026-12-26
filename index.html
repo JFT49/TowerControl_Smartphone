@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Tower Control</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-tower-broadcast"></i>
+            </div>
+            <h1>Tower Control</h1>
+            <p class="subtitle">Gestion intelligente des tâches</p>
+        </header>
+
+        <!-- Bouton Nouvelle mission -->
+        <div class="new-task-container">
+            <button id="new-task-btn" class="new-task-btn" onclick="openNewTaskModal()">
+                <i class="fas fa-plus"></i> Nouvelle mission
+            </button>
+        </div>
+
+        <!-- Filtres - menu déroulant -->
+        <div class="filters">
+            <select id="filter-select" class="filter-select">
+                <option value="all">🔵 Toutes</option>
+                <option value="high">🔴 Essentiel</option>
+                <option value="medium">🟡 Important</option>
+                <option value="low">🟢 Standard</option>
+                <option value="overdue">⚠️ En retard</option>
+                <option value="completed">✅ Complété</option>
+            </select>
+            <button onclick="deleteFilteredTasks()" class="btn delete-filtered-btn" title="Supprimer les missions filtrées">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+        </div>
+
+        <!-- Liste des tâches -->
+        <div id="task-list" class="task-list">
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-dot high"></span>
+                <span id="high-count">0 essentiel</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-dot medium"></span>
+                <span id="medium-count">0 important</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-dot low"></span>
+                <span id="low-count">0 standard</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-tasks"></i>
+                <span id="total-tasks">0 mission</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour afficher les notes -->
+    <div id="note-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeNoteModal()">&times;</span>
+            <h3 id="note-title">Note</h3>
+            <textarea id="note-text" readonly></textarea>
+            <div class="note-actions">
+                <button class="btn btn-delete" onclick="deleteNote()">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+                <button class="btn btn-edit" onclick="editNote()">
+                    <i class="fas fa-edit"></i> Modifier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation de suppression -->
+    <div id="delete-confirm-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeDeleteConfirmModal()">&times;</span>
+            <h3 id="delete-confirm-title">Supprimer la mission</h3>
+            <p id="delete-confirm-text">Voulez-vous vraiment supprimer cette mission ?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="closeDeleteConfirmModal()">Annuler</button>
+                <button class="btn btn-delete" onclick="confirmDeleteAction()">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal d'édition de tâche (utilisée pour créer et modifier) -->
+    <div id="edit-task-modal" class="modal">
+        <div class="modal-content edit-modal">
+            <span class="close-btn" onclick="closeEditTaskModal()">&times;</span>
+            <h3 id="edit-modal-title">Modifier la mission</h3>
+            
+            <div class="edit-field">
+                <label>Titre de la mission</label>
+                <input type="text" id="edit-text-input">
+            </div>
+            
+            <div class="edit-field">
+                <label>Priorité</label>
+                <div class="priority-options">
+                    <label class="priority-option">
+                        <input type="radio" name="edit-priority" value="high">
+                        <span class="priority-label">🔴 Essentiel</span>
+                    </label>
+                    <label class="priority-option">
+                        <input type="radio" name="edit-priority" value="medium">
+                        <span class="priority-label">🟡 Important</span>
+                    </label>
+                    <label class="priority-option">
+                        <input type="radio" name="edit-priority" value="low">
+                        <span class="priority-label">🟢 Standard</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="edit-field">
+                <label>Date butoir</label>
+                <input type="date" id="edit-due-date-input">
+            </div>
+            
+            <div class="edit-field">
+                <label>Note (optionnel)</label>
+                <textarea id="edit-note-input" rows="3"></textarea>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="closeEditTaskModal()">Annuler</button>
+                <button class="btn btn-validate" onclick="saveEditTask()">
+                    <i class="fas fa-check"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de suppression de note -->
+    <div id="delete-note-confirm-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeDeleteNoteConfirmModal()">&times;</span>
+            <h3 id="delete-note-title">Supprimer la note</h3>
+            <p>Voulez-vous vraiment supprimer cette note ?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="closeDeleteNoteConfirmModal()">Annuler</button>
+                <button class="btn btn-delete" onclick="confirmDeleteNote()">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boutons Export/Import -->
+    <div class="export-import-container">
+        <input type="file" id="import-file" accept=".json" style="display: none;" onchange="handleImportFile(event)">
+        <button onclick="exportTasks()" class="btn export-btn">
+            <i class="fas fa-file-export"></i> Export
+        </button>
+        <button onclick="triggerImport()" class="btn import-btn">
+            <i class="fas fa-file-import"></i> Import
+        </button>
+    </div>
+
+    <!-- Votre script -->
+    <script src="script.js"></script>
+    
+    <!-- Service Worker pour PWA -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/service-worker.js')
+            .then(registration => {
+              console.log('ServiceWorker enregistr\'e avec succ\'es:', registration.scope);
+            })
+            .catch(error => {
+              console.log('Echec de l\'enregistrement du ServiceWorker:', error);
+            });
+        });
+      }
+    </script>
+</body>
+</html>
